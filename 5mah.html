@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پناهگاه ما | از کرمان تا شیراز</title>
+    <!-- فونت وزیرمتن از گوگل فونت -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- تیلویند CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBg: '#06080f',
+                        cardGlass: 'rgba(15, 23, 42, 0.55)',
+                        neonCyan: '#00f2fe',
+                        neonPink: '#ff2a6d',
+                        softRose: '#ff758c',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2.5s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        glow: {
+                            'from': { boxShadow: '0 0 10px rgba(0, 242, 254, 0.3), 0 0 20px rgba(255, 42, 109, 0.2)' },
+                            'to': { boxShadow: '0 0 20px rgba(0, 242, 254, 0.6), 0 0 35px rgba(255, 42, 109, 0.5)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #06080f;
+            color: #f8fafc;
+            font-family: 'Vazirmatn', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* افکت گلس‌مورفیسم */
+        .glass-panel {
+            background: rgba(15, 22, 38, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-card-hover {
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card-hover:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 42, 109, 0.4);
+            box-shadow: 0 12px 30px -10px rgba(255, 42, 109, 0.3);
+        }
+
+        /* گرادیان متن‌ها */
+        .text-gradient {
+            background: linear-gradient(135deg, #00f2fe 0%, #ff758c 50%, #ff2a6d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* افکت کارت‌های چرخان (Flip Cards) */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* انیمیشن موج و پالس شهرها روی نقشه */
+        @keyframes ripple {
+            0% {
+                r: 6;
+                opacity: 0.9;
+            }
+            100% {
+                r: 26;
+                opacity: 0;
+            }
+        }
+        .city-ripple {
+            animation: ripple 2.2s infinite ease-out;
+        }
+        .city-ripple-delay {
+            animation: ripple 2.2s infinite ease-out 1.1s;
+        }
+
+        /* خط نورانی متحرک بین کرمان و شیراز */
+        .connection-line {
+            stroke-dasharray: 8 6;
+            animation: dashMove 18s linear infinite;
+        }
+        @keyframes dashMove {
+            to {
+                stroke-dashoffset: -200;
+            }
+        }
+
+        /* اسکرول بار سفارشی */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #06080f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #00f2fe, #ff2a6d);
+            border-radius: 9999px;
+        }
+
+        /* انیمیشن قلب‌های شناور هنگام زدن دکمه بغل */
+        @keyframes flyUpHeart {
+            0% {
+                transform: translateY(0) scale(0.6) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-85vh) scale(1.4) rotate(25deg);
+                opacity: 0;
+            }
+        }
+        .flying-heart {
+            position: fixed;
+            bottom: -20px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: flyUpHeart 3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="relative selection:bg-pink-500/30 selection:text-pink-200">
+
+    <!-- بوم پس‌زمینه برای ذرات نورانی و قلب‌های ظریف -->
+    <canvas id="particles-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- هاله‌های نوری ثابت در پس‌زمینه -->
+    <div class="fixed top-[-10%] right-[-5%] w-[350px] h-[350px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-pink-600/15 rounded-full blur-[130px] pointer-events-none z-0"></div>
+
+    <!-- نوار ناوبری مینیمال -->
+    <nav class="sticky top-0 z-40 glass-panel border-b border-white/5 px-4 py-3">
+        <div class="max-w-5xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-3 h-3 rounded-full bg-gradient-to-tr from-cyan-400 to-pink-500 animate-pulse"></span>
+                <span class="font-bold text-base sm:text-lg tracking-wide text-white">پناهگاهِ ما</span>
+            </div>
+            <div class="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm text-slate-300">
+                <a href="#map-section" class="hover:text-cyan-400 transition-colors">مسیر ما</a>
+                <a href="#sos-section" class="hover:text-pink-400 transition-colors">دکمه آشتی</a>
+                <a href="#memories-section" class="hover:text-cyan-400 transition-colors">خاطره‌ها</a>
+                <a href="#dreams-section" class="hover:text-pink-400 transition-colors">آینده ما</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- بخش ۱: قهرمان (Hero Section) -->
+    <header class="relative z-10 min-h-[88vh] flex flex-col items-center justify-center text-center px-4 py-16">
+        <div class="max-w-3xl mx-auto space-y-6 animate-float">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-panel border border-pink-500/30 text-pink-300 text-xs sm:text-sm font-medium mb-2">
+                <span>✨</span>
+                <span>هر وقت دلت گرفت، بدون که اینجا خونه ماست</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black leading-tight tracking-tight">
+                وقتی از هم دلخور شدیم،<br>
+                <span class="text-gradient">این صفحه مال ماست...</span>
+            </h1>
+
+            <p class="text-slate-300 text-base sm:text-lg md:text-xl leading-relaxed max-w-2xl mx-auto font-light">
+                تو هر رابطه‌ای روزای سخت، بحث و دلخوری هست؛ اما چیزی که ما رو از بقیه جدا می‌کنه اینه که
+                <strong class="text-white font-semibold">عشق ما خیلی قوی‌تر از هر فاصله و هر سوءتفاهمیه.</strong>
+            </p>
+
+            <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#sos-section" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-500 hover:to-rose-400 text-white font-bold shadow-lg shadow-pink-600/30 transition-all transform hover:scale-105 flex items-center justify-center gap-2">
+                    <span>❤️</span>
+                    <span>الان از دستت ناراحتم!</span>
+                </a>
+                <a href="#map-section" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl glass-panel hover:bg-white/10 border border-cyan-400/30 text-cyan-300 font-medium transition-all flex items-center justify-center gap-2">
+                    <span>🗺️</span>
+                    <span>ببین چقدر به هم نزدیکیم</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- فلش اسکرول به پایین -->
+        <a href="#map-section" aria-label="اسکرول به پایین" class="absolute bottom-8 left-1/2 -translate-x-1/2 text-slate-400 hover:text-cyan-400 transition-colors animate-bounce">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </a>
+    </header>
+
+    <!-- بخش ۲: نقشه تعاملی و هنری ایران (کرمان تا شیراز) -->
+    <section id="map-section" class="relative z-10 py-16 px-4">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-10 space-y-3">
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-white">
+                    از <span class="text-cyan-400">کرمان</span> تا <span class="text-pink-500">شیراز</span>؛ یه خط مستقیم به قلبت
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
+                    روی شهرها کلیک کن یا دکمه «کاهش فاصله» رو بزن تا ببینی جغرافیا هیچ حریفی برای ما نیست.
+                </p>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-4 sm:p-8 border border-white/10 relative overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    
+                    <!-- ستون نقشه SVG ایران -->
+                    <div class="lg:col-span-7 flex flex-col items-center justify-center relative">
+                        <div class="w-full max-w-[460px] aspect-square relative flex items-center justify-center">
+                            <!-- نقشه برداری هنری ایران -->
+                            <svg id="iran-map-svg" viewBox="0 0 500 460" class="w-full h-full drop-shadow-[0_0_25px_rgba(0,242,254,0.2)]">
+                                <defs>
+                                    <!-- گرادیان بدنه نقشه -->
+                                    <linearGradient id="iranBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#0f172a" stop-opacity="0.9"/>
+                                        <stop offset="50%" stop-color="#162238" stop-opacity="0.85"/>
+                                        <stop offset="100%" stop-color="#1e1b38" stop-opacity="0.9"/>
+                                    </linearGradient>
+                                    <!-- گرادیان حاشیه نئونی نقشه -->
+                                    <linearGradient id="iranBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#00f2fe"/>
+                                        <stop offset="50%" stop-color="#8b5cf6"/>
+                                        <stop offset="100%" stop-color="#ff2a6d"/>
+                                    </linearGradient>
+                                    <!-- گرادیان خط اتصال -->
+                                    <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#ff2a6d"/>
+                                        <stop offset="100%" stop-color="#00f2fe"/>
+                                    </linearGradient>
+                                    <!-- فیلتر درخشش -->
+                                    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                        <feGaussianBlur stdDeviation="4" result="blur" />
+                                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                    </filter>
+                                </defs>
+
+                                <!-- خطوط شبکه پس‌زمینه رادارگونه -->
+                                <circle cx="250" cy="230" r="200" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1" stroke-dasharray="4 4"/>
+                                <circle cx="250" cy="230" r="140" fill="none" stroke="rgba(0,242,254,0.05)" stroke-width="1"/>
+
+                                <!-- مسیر مرزهای ایران (برداری دقیق و هنری) -->
+                                <path d="M 52,72 L 66,54 L 84,58 L 95,42 L 114,48 L 128,68 L 146,74 L 154,96 L 166,118 L 188,125 L 222,126 L 246,116 L 265,94 L 284,82 L 315,86 L 348,96 L 376,105 L 402,126 L 418,148 L 412,174 L 424,198 L 416,225 L 426,254 L 434,284 L 428,318 L 436,348 L 422,374 L 392,386 L 358,388 L 326,384 L 302,372 L 284,358 L 264,364 L 242,356 L 216,342 L 188,324 L 164,298 L 142,276 L 124,256 L 106,248 L 98,224 L 84,196 L 76,164 L 62,134 L 46,104 Z"
+                                      fill="url(#iranBodyGrad)"
+                                      stroke="url(#iranBorderGrad)"
+                                      stroke-width="2.5"
+                                      stroke-linejoin="round"
+                                      filter="url(#neonGlow)"/>
+
+                                <!-- دریای خزر (تزئینی در شمال) -->
+                                <path d="M 162,92 Q 205,112 258,92 Q 245,62 202,60 Q 170,64 162,92 Z"
+                                      fill="rgba(0, 242, 254, 0.08)"
+                                      stroke="rgba(0, 242, 254, 0.25)"
+                                      stroke-width="1"/>
+                                <text x="208" y="84" fill="rgba(0,242,254,0.45)" font-size="9" text-anchor="middle">دریای خزر</text>
+
+                                <!-- خلیج فارس (تزئینی در جنوب) -->
+                                <text x="225" y="382" fill="rgba(0,242,254,0.4)" font-size="10" text-anchor="middle">خلیج فارس</text>
+
+                                <!-- مسیر منحنی درخشان بین شیراز و کرمان -->
+                                <path id="love-path" d="M 232,306 Q 278,274 326,294"
+                                      fill="none"
+                                      stroke="url(#routeGrad)"
+                                      stroke-width="3.5"
+                                      stroke-linecap="round"
+                                      class="connection-line"
+                                      filter="url(#neonGlow)"/>
+
+                                <!-- قلب متحرک روی مسیر اتصال -->
+                                <g id="traveling-heart">
+                                    <text font-size="16" text-anchor="middle" dominant-baseline="central">❤️</text>
+                                    <animateMotion dur="3.5s" repeatCount="indefinite" rotate="auto">
+                                        <mpath href="#love-path"/>
+                                    </animateMotion>
+                                </g>
+
+                                <!-- نقطه شیراز (تو - شیراز) -->
+                                <g id="shiraz-node" class="cursor-pointer transition-transform duration-700" onclick="selectCity('shiraz')">
+                                    <circle cx="232" cy="306" r="6" fill="none" stroke="#ff2a6d" stroke-width="2" class="city-ripple"/>
+                                    <circle cx="232" cy="306" r="6" fill="none" stroke="#ff2a6d" stroke-width="1.5" class="city-ripple-delay"/>
+                                    <circle cx="232" cy="306" r="7" fill="#ff2a6d" stroke="#ffffff" stroke-width="2" filter="url(#neonGlow)"/>
+                                    <!-- برچسب شیراز -->
+                                    <g transform="translate(232, 332)">
+                                        <rect x="-46" y="-12" width="92" height="24" rx="12" fill="rgba(255, 42, 109, 0.22)" stroke="#ff2a6d" stroke-width="1"/>
+                                        <text x="0" y="4" fill="#ffe4e6" font-size="11" font-weight="bold" text-anchor="middle">تو - شیراز 💖</text>
+                                    </g>
+                                </g>
+
+                                <!-- نقطه کرمان (من - کرمان) -->
+                                <g id="kerman-node" class="cursor-pointer transition-transform duration-700" onclick="selectCity('kerman')">
+                                    <circle cx="326" cy="294" r="6" fill="none" stroke="#00f2fe" stroke-width="2" class="city-ripple"/>
+                                    <circle cx="326" cy="294" r="6" fill="none" stroke="#00f2fe" stroke-width="1.5" class="city-ripple-delay"/>
+                                    <circle cx="326" cy="294" r="7" fill="#00f2fe" stroke="#ffffff" stroke-width="2" filter="url(#neonGlow)"/>
+                                    <!-- برچسب کرمان -->
+                                    <g transform="translate(326, 266)">
+                                        <rect x="-46" y="-12" width="92" height="24" rx="12" fill="rgba(0, 242, 254, 0.2)" stroke="#00f2fe" stroke-width="1"/>
+                                        <text x="0" y="4" fill="#cffafe" font-size="11" font-weight="bold" text-anchor="middle">من - کرمان 💙</text>
+                                    </g>
+                                </g>
+
+                                <!-- قلب بزرگ وسط نقشه هنگام کاهش فاصله -->
+                                <g id="merged-heart" class="opacity-0 transition-opacity duration-700 pointer-events-none" transform="translate(279, 295)">
+                                    <text x="0" y="0" font-size="38" text-anchor="middle" dominant-baseline="central" filter="url(#neonGlow)">💞</text>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- ستون اطلاعات و کنترل فاصله -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <div class="glass-panel rounded-2xl p-5 border border-cyan-500/20">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs text-slate-400">فاصله جغرافیایی فعلی:</span>
+                                <span id="distance-badge" class="px-3 py-1 rounded-full bg-gradient-to-r from-cyan-500/20 to-pink-500/20 border border-white/10 text-cyan-300 font-bold text-sm">
+                                    ۵۷۰ کیلومتر
+                                </span>
+                            </div>
+                            <p id="map-message" class="text-white font-medium text-base sm:text-lg leading-relaxed mt-3">
+                                «فاصله فقط یه عدده، دل‌های ما همیشه به هم وصله و ما به هم می‌رسیم.»
+                            </p>
+                        </div>
+
+                        <!-- کارت پیام اختصاصی شهر انتخاب شده -->
+                        <div id="city-detail-box" class="glass-panel rounded-2xl p-4 border border-pink-500/20 text-sm text-slate-300 leading-relaxed">
+                            💡 <strong class="text-pink-400">نکته:</strong> روی پین <strong>«من - کرمان»</strong> یا <strong>«تو - شیراز»</strong> روی نقشه کلیک کن تا پیامش رو ببینی!
+                        </div>
+
+                        <!-- دکمه کاهش فاصله -->
+                        <button id="shrink-distance-btn" onclick="toggleDistanceShrink()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-cyan-500 via-indigo-500 to-pink-600 hover:opacity-95 text-white font-bold text-base shadow-lg shadow-indigo-500/25 transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                            <span id="shrink-btn-icon">✨</span>
+                            <span id="shrink-btn-text">کاهش فاصله (بیا بغلم)</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- بخش ۳: دکمه اضطراری آشتی / وقتی دعوامون میشه -->
+    <section id="sos-section" class="relative z-10 py-16 px-4">
+        <div class="max-w-3xl mx-auto text-center">
+            <div class="glass-panel rounded-3xl p-8 sm:p-12 border border-pink-500/30 relative overflow-hidden animate-glow">
+                <!-- نور پس‌زمینه کارت -->
+                <div class="absolute inset-0 bg-gradient-to-br from-pink-600/10 via-transparent to-cyan-500/10 pointer-events-none"></div>
+
+                <span class="inline-block px-4 py-1 rounded-full bg-pink-500/20 text-pink-300 text-xs font-semibold mb-4">
+                    اورژانسِ قلبِ ما 🚨❤️
+                </span>
+
+                <h2 class="text-2xl sm:text-4xl font-black text-white mb-4">
+                    الان از دستم دلخوری یا بحثمون شده؟
+                </h2>
+
+                <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-8 leading-relaxed">
+                    قبل از اینکه عصبانیت یا غرور باعث بشه از هم دور بشیم، این دکمه رو بزن. اینجا قراره یادمون بیاد که ما همو دوست داریم.
+                </p>
+
+                <button onclick="openReconcileModal()" class="group relative inline-flex items-center justify-center gap-3 px-8 py-4 sm:px-10 sm:py-5 rounded-2xl bg-gradient-to-r from-rose-600 via-pink-600 to-red-500 text-white font-extrabold text-base sm:text-lg shadow-[0_0_30px_rgba(255,42,109,0.5)] hover:shadow-[0_0_45px_rgba(255,42,109,0.8)] transition-all duration-300 transform hover:scale-105 active:scale-95">
+                    <span class="text-2xl group-hover:scale-125 transition-transform">🥺❤️</span>
+                    <span>اگه الان از دستم ناراحتی، اینجا رو بزن</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- بخش ۴: کپسول لحظه‌های خوب و دلایل قوی بودن ما -->
+    <section id="memories-section" class="relative z-10 py-16 px-4">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-10 space-y-3">
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-white">
+                    کپسول <span class="text-gradient">خاطره‌ها و دلایلِ ما</span>
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base">
+                    روی هر کارت بزن تا برگرده و یادت بیاد چرا ما انقدر قشنگ و قوی هستیم (می‌تونی خاطره جدید هم اضافه کنی!)
+                </p>
+            </div>
+
+            <!-- گرید کارت‌های چرخان -->
+            <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+                <!-- کارت‌ها توسط جاوااسکریپت رندر می‌شوند -->
+            </div>
+
+            <!-- فرم اضافه کردن یادداشت / خاطره جدید -->
+            <div class="max-w-xl mx-auto glass-panel rounded-3xl p-6 border border-cyan-500/20">
+                <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                    <span>✍️</span>
+                    <span>یه یادگاری یا دلیل جدید به کپسولمون اضافه کن</span>
+                </h3>
+                <form id="add-memory-form" class="space-y-4">
+                    <div>
+                        <input type="text" id="memory-title" required maxlength="45" placeholder="عنوان کوتاه (مثلاً: اولین باری که صدای خنده‌ت رو شنیدم...)"
+                               class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-white/10 focus:border-cyan-400 focus:outline-none text-white text-sm placeholder-slate-500">
+                    </div>
+                    <div>
+                        <textarea id="memory-text" required rows="2" maxlength="180" placeholder="متن خاطره یا قولی که به هم میدیم..."
+                                  class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-white/10 focus:border-pink-400 focus:outline-none text-white text-sm placeholder-slate-500"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm transition-all shadow-lg shadow-cyan-500/20">
+                        ذخیره در کپسول عشق ما ✨
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- بخش ۵: عهدنامه رسیدن (آینده ما) -->
+    <section id="dreams-section" class="relative z-10 py-16 px-4 mb-12">
+        <div class="max-w-3xl mx-auto">
+            <div class="glass-panel rounded-3xl p-6 sm:p-10 border border-white/10">
+                <div class="text-center mb-8 space-y-2">
+                    <span class="text-3xl">💍✨</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">عهدنامه رسیدن و رویاهای مشترک ما</h2>
+                    <p class="text-slate-400 text-sm">هر کدوم رو که با هم انجام دادیم یا مطمئنیم انجامش میدیم تیک بزن:</p>
+                </div>
+
+                <!-- نوار پیشرفت رویاها -->
+                <div class="mb-6">
+                    <div class="flex justify-between text-xs text-slate-300 mb-2">
+                        <span>میزان تحقق رویاهای ما</span>
+                        <span id="dreams-progress-text" class="text-cyan-400 font-bold">۰٪</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="dreams-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-pink-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- لیست چک‌لیست رویاها -->
+                <div id="dreams-list" class="space-y-3">
+                    <!-- آیتم‌ها توسط JS رندر می‌شوند -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- فوتر احساسی -->
+    <footer class="relative z-10 border-t border-white/5 py-8 px-4 text-center text-slate-400 text-xs sm:text-sm">
+        <p>ساخته شده با عشق ❤️</p>
+    </footer>
+
+    <!-- مودال ویژه آشتی و بغل مجازی -->
+    <div id="reconcile-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md transition-opacity">
+        <div class="glass-panel max-w-lg w-full rounded-3xl p-6 sm:p-8 border border-pink-500/40 relative shadow-[0_0_50px_rgba(255,42,109,0.35)] transform transition-all">
+            <!-- دکمه بستن -->
+            <button onclick="closeReconcileModal()" aria-label="بستن" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 hover:text-white transition-colors">
+                ✕
+            </button>
+
+            <div class="text-center space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-pink-600 to-cyan-500 flex items-center justify-center text-3xl shadow-lg">
+                    🤍
+                </div>
+
+                <h3 class="text-xl sm:text-2xl font-black text-white">
+                    پیمانِ آشتی و آرامشِ ما
+                </h3>
+
+                <div class="bg-slate-900/70 rounded-2xl p-4 sm:p-5 text-right space-y-3 border border-white/5 text-sm sm:text-base text-slate-200 leading-relaxed">
+                    <p>
+                        عزیزترینم، اگه الان از دستم دلخوری، ناراحتی یا فکر می‌کنی همه‌چیز سخته، فقط اینو بدون:
+                    </p>
+                    <ul class="space-y-2 text-slate-300 text-xs sm:text-sm">
+                        <li class="flex items-start gap-2">
+                            <span class="text-pink-400 mt-0.5">✦</span>
+                            <span>من هیچ‌وقت قصد ناراحت کردنت رو ندارم؛ تو قشنگ‌ترین اتفاق زندگی منی.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-cyan-400 mt-0.5">✦</span>
+                            <span>دعوا و فاصله فقط یه ابرِ موقتیه، آسمونِ رابطه ما همیشه آفتابیه.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-pink-400 mt-0.5">✦</span>
+                            <span>ما با هم می‌جنگیم تا این ۵۷۰ کیلومتر رو صفر کنیم و برای همیشه کنار هم باشیم.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- بخش بغل مجازی -->
+                <div class="pt-2 space-y-3">
+                    <button onclick="sendVirtualHug()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-cyan-500 hover:opacity-95 text-white font-extrabold text-base shadow-lg shadow-pink-500/30 transition-transform active:scale-95 flex items-center justify-center gap-2">
+                        <span class="text-xl">🫂</span>
+                        <span>ارسال بغل مجازی و آشتی</span>
+                    </button>
+
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs sm:text-sm text-pink-300">
+                        <span>تعداد بغل‌های ثبت شده بین کرمان و شیراز:</span>
+                        <span id="hug-counter" class="font-black text-white text-base">۰</span>
+                        <span>❤️</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- توست پیام (جایگزین زیبا برای alert) -->
+    <div id="toast-notification" class="fixed bottom-6 right-1/2 translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl glass-panel border border-cyan-400/40 text-white text-sm font-medium shadow-2xl transition-all">
+    </div>
+
+    <script>
+        // ==========================================
+        // ۱. ذرات نورانی و قلب‌های ظریف در پس‌زمینه (Canvas)
+        // ==========================================
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2.5 + 0.8;
+                this.speedY = -(Math.random() * 0.4 + 0.15);
+                this.speedX = (Math.random() - 0.5) * 0.25;
+                this.isHeart = Math.random() > 0.82;
+                this.color = Math.random() > 0.5 ? 'rgba(0, 242, 254, ' : 'rgba(255, 42, 109, ';
+                this.alpha = Math.random() * 0.5 + 0.15;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                if (this.y < -15) {
+                    this.y = canvas.height + 15;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.fillStyle = this.color + this.alpha + ')';
+                if (this.isHeart) {
+                    ctx.font = `${this.size * 5}px sans-serif`;
+                    ctx.fillText('♥', this.x, this.y);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            const count = window.innerWidth < 640 ? 35 : 65;
+            particles = [];
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        // ==========================================
+        // ۲. منطق نقشه ایران و کاهش فاصله کرمان - شیراز
+        // ==========================================
+        let isDistanceShrunk = false;
+
+        function selectCity(city) {
+            const detailBox = document.getElementById('city-detail-box');
+            if (city === 'kerman') {
+                detailBox.innerHTML = `
+                    <div class="flex items-start gap-2">
+                        <span class="text-xl">💙</span>
+                        <div>
+                            <strong class="text-cyan-400 block mb-1">کرمان</strong>
+                            من همیشه در این شهر تلاش میکنم تا بتونم به تو برسم
+                        </div>
+                    </div>
+                `;
+            } else if (city === 'shiraz') {
+                detailBox.innerHTML = `
+                    <div class="flex items-start gap-2">
+                        <span class="text-xl">💖</span>
+                        <div>
+                            <strong class="text-pink-400 block mb-1">شیراز؛ شهر قشنگ تو</strong>
+                            قلبم اونجاست
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function toggleDistanceShrink() {
+            isDistanceShrunk = !isDistanceShrunk;
+            const shirazNode = document.getElementById('shiraz-node');
+            const kermanNode = document.getElementById('kerman-node');
+            const mergedHeart = document.getElementById('merged-heart');
+            const distanceBadge = document.getElementById('distance-badge');
+            const mapMessage = document.getElementById('map-message');
+            const btnText = document.getElementById('shrink-btn-text');
+            const btnIcon = document.getElementById('shrink-btn-icon');
+
+            if (isDistanceShrunk) {
+                // نزدیک کردن دو نقطه به هم در مرکز مسیر
+                shirazNode.style.transform = 'translate(38px, -6px)';
+                kermanNode.style.transform = 'translate(-38px, 6px)';
+                mergedHeart.classList.remove('opacity-0');
+                mergedHeart.classList.add('opacity-100');
+
+                distanceBadge.textContent = '۰ کیلومتر (کنار هم) 💞';
+                distanceBadge.className = 'px-3 py-1 rounded-full bg-pink-500/30 border border-pink-400 text-pink-200 font-bold text-sm';
+                mapMessage.innerHTML = '«وقتی دلامون کنار همه، کرمان و شیراز دیگه فرقی ندارن؛ تو همین الان توی آغوش منی!»';
+                btnText.textContent = 'نمایش مجدد مسیر روی نقشه';
+                btnIcon.textContent = '🗺️';
+                spawnHeartsBurst(18);
+            } else {
+                shirazNode.style.transform = 'translate(0, 0)';
+                kermanNode.style.transform = 'translate(0, 0)';
+                mergedHeart.classList.remove('opacity-100');
+                mergedHeart.classList.add('opacity-0');
+
+                distanceBadge.textContent = '۵۷۰ کیلومتر';
+                distanceBadge.className = 'px-3 py-1 rounded-full bg-gradient-to-r from-cyan-500/20 to-pink-500/20 border border-white/10 text-cyan-300 font-bold text-sm';
+                mapMessage.innerHTML = '«فاصله فقط یه عدده، دل‌های ما همیشه به هم وصله و ما به هم می‌رسیم.»';
+                btnText.textContent = 'کاهش فاصله (بیا بغلم)';
+                btnIcon.textContent = '✨';
+            }
+        }
+
+        // ==========================================
+        // ۳. مودال آشتی و شمارنده بغل مجازی
+        // ==========================================
+        let hugCount = parseInt(localStorage.getItem('love_hug_count') || '12', 10);
+        document.getElementById('hug-counter').textContent = hugCount.toLocaleString('fa-IR');
+
+        function openReconcileModal() {
+            const modal = document.getElementById('reconcile-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReconcileModal() {
+            const modal = document.getElementById('reconcile-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function sendVirtualHug() {
+            hugCount++;
+            localStorage.setItem('love_hug_count', hugCount.toString());
+            document.getElementById('hug-counter').textContent = hugCount.toLocaleString('fa-IR');
+            spawnHeartsBurst(28);
+            showToast('بغل گرمت از کرمان تا شیراز رسید! آشتی کردیم؟ ❤️🫂');
+        }
+
+        function spawnHeartsBurst(count = 20) {
+            const emojis = ['❤️', '💖', '🫂', '✨', '💞', '💙'];
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'flying-heart';
+                    heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    heart.style.left = Math.random() * 94 + 3 + 'vw';
+                    heart.style.fontSize = (Math.random() * 18 + 18) + 'px';
+                    heart.style.animationDuration = (Math.random() * 1.5 + 2.2) + 's';
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 3800);
+                }, i * 65);
+            }
+        }
+
+        // ==========================================
+        // ۴. کپسول خاطره‌ها (کارت‌های چرخان + LocalStorage)
+        // ==========================================
+        const defaultMemories = [
+            {
+                id: 1,
+                icon: '🌟',
+                title: 'چرا ما به هم می‌رسیم؟',
+                text: 'چون با وجود ۵۷۰ کیلومتر فاصله، هنوزم اولین و آخرین فکرِ هر روزِ همدیگه‌ایم. عشق واقعی مرز نمیشناسه.'
+            },
+            {
+                id: 2,
+                icon: '🌙',
+                title: 'شب‌هایی که تا صبح حرف زدیم',
+                text: 'یادت نره چقدر با هم خندیدیم و چقدر حرف‌های ناگفته داریم که فقط کنار هم قشنگن.'
+            },
+            {
+                id: 3,
+                icon: '🛡️',
+                title: 'قوی‌تر از هر بحث و دلخوری',
+                text: 'ما یاد گرفتیم بعد از هر طوفان، دست همو محکم‌تر بگیریم. هیچ سوءتفاهمی نمی‌تونه ریشه ما رو بزنه.'
+            }
+        ];
+
+        let memories = JSON.parse(localStorage.getItem('love_memories')) || defaultMemories;
+
+        function renderMemories() {
+            const grid = document.getElementById('cards-grid');
+            grid.innerHTML = '';
+
+            memories.forEach((item) => {
+                const cardWrapper = document.createElement('div');
+                cardWrapper.className = 'perspective-1000 h-56 cursor-pointer group';
+                cardWrapper.onclick = function() {
+                    const inner = this.querySelector('.card-inner');
+                    inner.classList.toggle('rotate-y-180');
+                };
+
+                cardWrapper.innerHTML = `
+                    <div class="card-inner relative w-full h-full transform-style-3d">
+                        <!-- روی کارت -->
+                        <div class="backface-hidden absolute inset-0 glass-panel rounded-3xl p-6 border border-white/10 group-hover:border-cyan-400/40 flex flex-col items-center justify-center text-center transition-colors">
+                            <span class="text-4xl mb-3 group-hover:scale-110 transition-transform">${item.icon || '💌'}</span>
+                            <h4 class="font-bold text-lg text-white mb-2">${escapeHTML(item.title)}</h4>
+                            <span class="text-xs text-cyan-400/80 flex items-center gap-1">
+                                <span>برای خوندن لمس کن</span>
+                                <span>↻</span>
+                            </span>
+                        </div>
+                        <!-- پشت کارت -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-3xl p-6 bg-gradient-to-br from-slate-900 via-indigo-950 to-pink-950/90 border border-pink-500/40 flex flex-col items-center justify-center text-center shadow-xl">
+                            <p class="text-slate-100 text-sm sm:text-base leading-relaxed font-medium">
+                                «${escapeHTML(item.text)}»
+                            </p>
+                            <span class="mt-4 text-[11px] text-pink-300/70">برای برگشت دوباره لمس کن</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(cardWrapper);
+            });
+        }
+
+        document.getElementById('add-memory-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const titleInput = document.getElementById('memory-title');
+            const textInput = document.getElementById('memory-text');
+
+            if (!titleInput.value.trim() || !textInput.value.trim()) return;
+
+            const icons = ['💖', '✨', '🌸', '🕊️', '💫'];
+            const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+
+            memories.unshift({
+                id: Date.now(),
+                icon: randomIcon,
+                title: titleInput.value.trim(),
+                text: textInput.value.trim()
+            });
+
+            localStorage.setItem('love_memories', JSON.stringify(memories));
+            renderMemories();
+            titleInput.value = '';
+            textInput.value = '';
+            spawnHeartsBurst(10);
+            showToast('خاطره قشنگت به کپسول اضافه شد! ✨');
+        });
+
+        // ==========================================
+        // ۵. عهدنامه رسیدن (چک‌لیست رویاهای مشترک)
+        // ==========================================
+        const defaultDreams = [
+            { id: 'd1', text: 'تموم کردن هر دلخوری قبل از خواب و شب‌به‌خیر گفتن با عشق', done: true },
+            { id: 'd2', text: 'اولین دیدار بعدی و محکم بغل کردن همدیگه بعد از دلتنگی', done: false },
+            { id: 'd3', text: 'قدم زدن دوتایی زیر درختای نارنج و خیابون‌های شیراز', done: false },
+            { id: 'd4', text: 'تماشای ستاره‌های کویر و شب‌های قشنگ کرمان کنار هم', done: false },
+            { id: 'd5', text: 'ساختن خونه و زندگی مشترک بدون هیچ فاصله‌ای', done: false }
+        ];
+
+        let dreams = JSON.parse(localStorage.getItem('love_dreams')) || defaultDreams;
+
+        function renderDreams() {
+            const list = document.getElementById('dreams-list');
+            list.innerHTML = '';
+            let completedCount = 0;
+
+            dreams.forEach((dream, index) => {
+                if (dream.done) completedCount++;
+
+                const itemDiv = document.createElement('div');
+                itemDiv.onclick = () => toggleDream(index);
+                itemDiv.className = `cursor-pointer p-4 rounded-2xl border transition-all flex items-center gap-3.5 select-none ${
+                    dream.done
+                        ? 'bg-gradient-to-r from-cyan-500/15 to-pink-500/15 border-cyan-400/40 text-white'
+                        : 'bg-slate-900/50 border-white/10 hover:border-white/25 text-slate-300'
+                }`;
+
+                itemDiv.innerHTML = `
+                    <div class="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${
+                        dream.done ? 'bg-gradient-to-tr from-cyan-400 to-pink-500 text-slate-950 font-bold' : 'border-2 border-slate-600'
+                    }">
+                        ${dream.done ? '✓' : ''}
+                    </div>
+                    <span class="text-sm sm:text-base ${dream.done ? 'line-through decoration-pink-400/60 text-slate-200' : ''}">
+                        ${escapeHTML(dream.text)}
+                    </span>
+                `;
+                list.appendChild(itemDiv);
+            });
+
+            const percent = Math.round((completedCount / dreams.length) * 100);
+            document.getElementById('dreams-progress-bar').style.width = percent + '%';
+            document.getElementById('dreams-progress-text').textContent = percent.toLocaleString('fa-IR') + '٪';
+        }
+
+        function toggleDream(index) {
+            dreams[index].done = !dreams[index].done;
+            localStorage.setItem('love_dreams', JSON.stringify(dreams));
+            renderDreams();
+            if (dreams[index].done) {
+                spawnHeartsBurst(8);
+            }
+        }
+
+        // ابزار کمکی جلوگیری از XSS و نمایش توست
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        // اجرای اولیه پس از بارگذاری صفحه
+        window.onload = function() {
+            initParticles();
+            animateParticles();
+            renderMemories();
+            renderDreams();
+        };
+    </script>
+</body>
+</html>
